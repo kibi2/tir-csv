@@ -7,7 +7,7 @@ import os
 from typing import Optional
 from tir_csv.io_utils import input_stream_csv, output_stream_csv
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 FORMAT_VERSION = "tir/0.1"
 
 # ------------------------------------------------------------
@@ -42,23 +42,38 @@ def parse(input_file_path: Optional[str], delimiter: str = ",") -> None:
 # unparse : TIR (NDJSON) -> CSV
 # ------------------------------------------------------------
 
+import sys
+import json
+import csv
+import io
+from typing import Optional
+
 
 def unparse(output_file_path: Optional[str], delimiter: str = ",") -> None:
+    buffer = io.StringIO()
+    csv_writer = csv.writer(
+        buffer,
+        delimiter=delimiter,
+        lineterminator="\n",
+    )
+    for line in sys.stdin:
+        if not line.strip():
+            continue
+        record = json.loads(line)
+        record_kind = record.get("kind")
+        if record_kind in ("file_attr", "block_start"):
+            continue
+        if record_kind == "plain":
+            cell_value = record.get("line", "")
+            csv_writer.writerow([cell_value])
+        elif record_kind == "grid":
+            row = record.get("row", [])
+            csv_writer.writerow(row)
+    output = buffer.getvalue()
+    if output.endswith("\n"):
+        output = output[:-1]
     with output_stream_csv(output_file_path) as output_stream:
-        csv_writer = csv.writer(output_stream, delimiter=delimiter)
-        for line in sys.stdin:
-            if not line.strip():
-                continue
-            record = json.loads(line)
-            record_kind = record.get("kind")
-            if record_kind in ("file_attr", "block_start"):
-                continue
-            if record_kind == "plain":
-                cell_value = record.get("line", "")
-                csv_writer.writerow([cell_value])
-            elif record_kind == "grid":
-                row = record.get("row", [])
-                csv_writer.writerow(row)
+        output_stream.write(output)
 
 
 # ------------------------------------------------------------

@@ -1,5 +1,5 @@
 unknown sub command: help
-tir-csv 0.1.0
+tir-csv 0.1.1
 
 usage:
   tir-csv parse   [--delimiter DELIM] [file|-]
