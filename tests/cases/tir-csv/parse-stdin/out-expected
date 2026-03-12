@@ -1,4 +1,4 @@
-{"kind": "file_attr", "version": "tir/0.1", "file_path": null}
+{"kind": "attr_file", "version": "tir/0.1"}
 {"kind": "grid", "row": ["A1", "B22", "C333", "D4444", "E55555", "F666666"]}
 {"kind": "grid", "row": ["alpha1", "b2", "c3", "d4", "e5", "f6"]}
 {"kind": "grid", "row": [" ===", "- next -", " line", "  has", " no", " value "]}
