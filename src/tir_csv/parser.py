@@ -7,7 +7,7 @@ import os
 from typing import Optional
 from tir_csv.io_utils import input_stream_csv, output_stream_csv
 
-__version__ = "0.1.1"
+__version__ = "0.1.2"
 FORMAT_VERSION = "tir/0.1"
 
 # ------------------------------------------------------------
@@ -21,12 +21,11 @@ def parse(input_file_path: Optional[str], delimiter: str = ",") -> None:
             absolute_path = None
         else:
             absolute_path = os.path.abspath(input_file_path)
-        file_attr_record = {
-            "kind": "file_attr",
+        attr_file_record = {
+            "kind": "attr_file",
             "version": FORMAT_VERSION,
-            "file_path": absolute_path,
         }
-        print(json.dumps(file_attr_record, ensure_ascii=False))
+        print(json.dumps(attr_file_record, ensure_ascii=False))
         csv_reader = csv.reader(input_stream, delimiter=delimiter)
         for row in csv_reader:
             grid_record = {
@@ -61,14 +60,14 @@ def unparse(output_file_path: Optional[str], delimiter: str = ",") -> None:
             continue
         record = json.loads(line)
         record_kind = record.get("kind")
-        if record_kind in ("file_attr", "block_start"):
-            continue
         if record_kind == "plain":
             cell_value = record.get("line", "")
             csv_writer.writerow([cell_value])
         elif record_kind == "grid":
             row = record.get("row", [])
             csv_writer.writerow(row)
+        else:
+            continue
     output = buffer.getvalue()
     if output.endswith("\n"):
         output = output[:-1]
