@@ -10,4 +10,7 @@ pip install tir-csv
 
 ## Usage
 
-tir-csv parse file.csv
+```bash
+tir-csv parse file.csv > file.tir
+tir-csv unparse file.csv < file.tir
+```
