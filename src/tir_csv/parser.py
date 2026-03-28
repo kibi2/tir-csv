@@ -7,7 +7,6 @@ import os
 from typing import Optional
 from tir_csv.io_utils import input_stream_csv, output_stream_csv
 
-__version__ = "0.1.2"
 FORMAT_VERSION = "tir/0.1"
 
 # ------------------------------------------------------------
@@ -79,6 +78,12 @@ def unparse(output_file_path: Optional[str], delimiter: str = ",") -> None:
 # utilities
 # ------------------------------------------------------------
 
+from importlib.metadata import version
+
+
+def get_version():
+    return version("tir-csv")
+
 
 def normalize_cell(cell: str) -> str:
     return cell.replace("\r\n", "\n").replace("\r", "\n")
@@ -86,7 +91,7 @@ def normalize_cell(cell: str) -> str:
 
 def usage() -> None:
     print(
-        f"""tir-csv {__version__}
+        f"""tir-csv {get_version()}
 
 usage:
   tir-csv parse   [--delimiter DELIM] [file|-]
@@ -143,7 +148,7 @@ def run(argv) -> int:
         return 1
 
     if args[0] == "--version":
-        print(__version__)
+        print(get_version())
         return 0
 
     if len(args) not in (1, 2):
